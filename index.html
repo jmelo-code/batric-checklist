@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Checklist Instalação · Grupo Batric</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#D62828;--blk:#0D0D0D;--drk:#1A1A1A;--drk2:#252525;--mid:#3A3A3A;--ylw:#FFD000;--grn:#2ECC71;--grn2:#27ae60;--wpp:#25D366;--r:12px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Barlow',sans-serif;background:var(--blk);color:#fff;min-height:100vh;padding-bottom:72px;}
+header{background:var(--red);padding:18px 18px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(214,40,40,.5);}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+.logo{width:36px;height:36px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:var(--red);flex-shrink:0;}
+h1{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;letter-spacing:.5px;line-height:1;}
+.hsub{font-size:12px;opacity:.85;margin-left:48px;margin-top:2px;}
+.steps{display:flex;background:var(--drk);border-bottom:1px solid var(--mid);}
+.stab{flex:1;text-align:center;padding:10px 4px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#666;border-bottom:3px solid transparent;transition:all .2s;}
+.stab.active{color:var(--ylw);border-bottom-color:var(--ylw);}
+.stab.done{color:var(--grn);border-bottom-color:var(--grn);}
+.screen{display:none;animation:fi .3s ease;}
+.screen.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--drk);margin:14px 14px 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--mid);}
+.ctitle{background:var(--drk2);padding:12px 16px;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ylw);display:flex;align-items:center;gap:8px;}
+.fg{padding:16px;display:flex;flex-direction:column;gap:12px;}
+label{font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#999;display:block;margin-bottom:6px;}
+select,input[type=text],input[type=date],input[type=tel],textarea{width:100%;background:var(--blk);border:1.5px solid var(--mid);border-radius:8px;color:#fff;font-family:'Barlow',sans-serif;font-size:15px;padding:11px 13px;appearance:none;-webkit-appearance:none;outline:none;transition:border-color .2s;}
+select:focus,input:focus,textarea:focus{border-color:var(--red);}
+textarea{resize:none;min-height:80px;line-height:1.5;}
+.sw{position:relative;}
+.sw::after{content:'▾';position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#666;pointer-events:none;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.yn-wrap{display:flex;gap:8px;margin-top:4px;}
+.yn-btn{flex:1;padding:12px;border-radius:8px;border:1.5px solid var(--mid);background:var(--blk);color:#888;font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;text-align:center;}
+.yn-btn.sim.active{background:rgba(46,204,113,.12);border-color:var(--grn);color:var(--grn);}
+.yn-btn.nao.active{background:rgba(214,40,40,.12);border-color:var(--red);color:#ff6b6b;}
+.termo-box{background:#1a0f0f;border:1.5px solid var(--red);border-radius:10px;padding:16px;margin-top:4px;}
+.termo-txt{font-size:13px;color:#ccc;line-height:1.6;font-style:italic;margin-bottom:14px;}
+.termo-label{font-size:13px;font-weight:700;color:#ff6b6b;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.assinar-btn{width:100%;padding:13px;border:none;border-radius:8px;font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;}
+.assinar-btn.vermelho{background:var(--red);color:#fff;}
+.assinar-btn.verde{background:var(--grn);color:#000;}
+.assinar-btn.assinado{background:rgba(46,204,113,.15);border:1.5px solid var(--grn)!important;color:var(--grn);}
+.prog{margin:14px 14px 0;background:var(--drk);border-radius:8px;padding:13px 16px;border:1px solid var(--mid);}
+.plbl{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#888;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;}
+.ptrk{height:6px;background:var(--mid);border-radius:3px;overflow:hidden;}
+.pfil{height:100%;background:linear-gradient(90deg,var(--red),var(--ylw));border-radius:3px;transition:width .4s;}
+.pfil.done{background:linear-gradient(90deg,var(--grn2),var(--grn));}
+.cl{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;}
+.ci{display:flex;align-items:center;gap:10px;background:var(--blk);border:1.5px solid var(--mid);border-radius:10px;padding:12px 13px;}
+.ci-text{font-size:14px;color:#bbb;flex:1;line-height:1.35;}
+.ci.sim-item .ci-text{color:#fff;}
+.ci-yn{display:flex;gap:6px;flex-shrink:0;}
+.ci-yn button{padding:6px 12px;border-radius:6px;border:1.5px solid var(--mid);background:var(--blk);color:#666;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;}
+.ci-yn button.sim.active{background:rgba(46,204,113,.15);border-color:var(--grn);color:var(--grn);}
+.ci-yn button.nao.active{background:rgba(214,40,40,.12);border-color:var(--red);color:#ff6b6b;}
+.termo-final{background:#0f1a0f;border:1.5px solid var(--grn);border-radius:10px;padding:16px;margin:8px 14px 0;}
+.sig-wrap{background:var(--drk);margin:8px 14px 0;border-radius:var(--r);border:1px solid var(--mid);overflow:hidden;}
+.sig-title{background:var(--drk2);padding:10px 14px;font-size:13px;font-weight:700;color:var(--ylw);letter-spacing:.5px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;}
+.sig-clear{font-size:11px;color:#666;background:none;border:1px solid var(--mid);padding:4px 10px;border-radius:4px;cursor:pointer;font-family:'Barlow',sans-serif;font-weight:700;}
+#sig-canvas{display:block;width:100%;height:180px;background:#fff;cursor:crosshair;touch-action:none;}
+.sig-hint{padding:8px 14px;font-size:11px;color:#555;text-align:center;}
+.br{padding:18px 14px 0;display:flex;gap:10px;}
+.btn{flex:1;padding:14px;border-radius:var(--r);border:none;font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;}
+.btn:active{transform:scale(.97);}
+.btn-p{background:var(--red);color:#fff;box-shadow:0 4px 16px rgba(214,40,40,.4);}
+.btn-o{background:transparent;color:#fff;border:2px solid var(--mid)!important;}
+.btn-s{background:var(--grn);color:#000;box-shadow:0 4px 16px rgba(46,204,113,.3);}
+.btn-wpp{background:var(--wpp);color:#fff;box-shadow:0 4px 16px rgba(37,211,102,.4);}
+.btn-wpp:disabled{background:#2a4a30;color:#3a6a40;box-shadow:none;cursor:not-allowed;}
+.sw-wrap{padding:30px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.si{width:80px;height:80px;background:var(--grn);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;animation:pop .4s cubic-bezier(.175,.885,.32,1.275);}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.sbox{background:var(--drk);border:1px solid var(--mid);border-radius:var(--r);padding:16px;width:100%;text-align:left;}
+.sr{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--mid);}
+.sr:last-child{border-bottom:none;}
+.sk{color:#888;}
+.sv{font-weight:600;text-align:right;max-width:60%;}
+.hist-hdr{padding:16px 14px 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.hh-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--ylw);letter-spacing:1px;}
+.search-wrap{padding:0 14px 10px;}
+.search-inp{width:100%;background:var(--drk);border:1.5px solid var(--mid);border-radius:8px;color:#fff;font-family:'Barlow',sans-serif;font-size:14px;padding:10px 14px;outline:none;}
+.search-inp:focus{border-color:var(--red);}
+.rlist{padding:0 14px 14px;}
+.rc{background:var(--drk);border:1px solid var(--mid);border-radius:var(--r);padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:border-color .2s;}
+.rc:hover{border-color:var(--red);}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+.rl{font-weight:700;font-size:15px;color:var(--ylw);}
+.rd{font-size:11px;color:#666;}
+.rv{font-size:13px;color:#aaa;margin-bottom:6px;}
+.rb{display:flex;gap:6px;flex-wrap:wrap;}
+.bdg{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.5px;text-transform:uppercase;}
+.bok{background:rgba(46,204,113,.15);color:var(--grn);border:1px solid rgba(46,204,113,.3);}
+.bwn{background:rgba(255,208,0,.15);color:var(--ylw);border:1px solid rgba(255,208,0,.3);}
+.bpr{background:rgba(214,40,40,.15);color:#ff6b6b;border:1px solid rgba(214,40,40,.3);}
+.bps{background:rgba(100,149,237,.15);color:#6495ed;border:1px solid rgba(100,149,237,.3);}
+.es{text-align:center;padding:40px 20px;color:#555;}
+.loading{text-align:center;padding:30px;color:#666;font-size:14px;}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--drk);border-top:1px solid var(--mid);display:flex;z-index:200;}
+.nbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:none;border:none;color:#555;font-family:'Barlow',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:color .2s;}
+.nbtn.active{color:var(--red);}
+.ni{font-size:20px;line-height:1;}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:300;overflow-y:auto;padding:16px 14px 40px;}
+.ov.open{display:block;animation:fi .2s ease;}
+.mc{background:var(--drk);border:1px solid var(--mid);border-radius:var(--r);overflow:hidden;max-width:480px;margin:0 auto;}
+.mh{background:var(--red);padding:16px;display:flex;align-items:center;justify-content:space-between;}
+.mh h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;}
+.mx{background:rgba(0,0,0,.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;}
+.mb{padding:16px;}
+.mst{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ylw);margin:14px 0 8px;}
+.mi{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #2a2a2a;font-size:13px;}
+.mi:last-child{border-bottom:none;}
+.mit{color:#ccc;flex:1;}
+.miv{font-weight:700;flex-shrink:0;}
+.miv.sim{color:var(--grn);}
+.miv.nao{color:#ff6b6b;}
+.sig-img{width:100%;border-radius:6px;margin-top:8px;border:1px solid var(--mid);}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;white-space:nowrap;}
+.toast.show{opacity:1;}
+#page-hist{display:none;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><div class="logo">GB</div><h1>GRUPO BATRIC</h1></div>
+  <p class="hsub">Checklist de Instalação na Porta</p>
+</header>
+<div class="bnav">
+  <button class="nbtn active" id="nav-novo" onclick="showPage('novo')"><span class="ni">📋</span>Novo</button>
+  <button class="nbtn" id="nav-hist" onclick="showPage('historico')"><span class="ni">📂</span>Histórico</button>
+</div>
+<div class="toast" id="toast"></div>
+<div id="page-novo">
+  <div class="steps">
+    <div class="stab active" id="st1">1 · Dados</div>
+    <div class="stab" id="st2">2 · Pré-inst.</div>
+    <div class="stab" id="st3">3 · Pós-inst.</div>
+  </div>
+  <div class="screen active" id="s1">
+    <div class="card">
+      <div class="ctitle">🏪 Identificação</div>
+      <div class="fg">
+        <div><label>Data</label><input type="date" id="inp-data"></div>
+        <div><label>Loja</label><div class="sw"><select id="sel-loja">
+          <option value="">Selecione a loja...</option>
+          <option>Bandeirantes</option><option>Polibat</option><option>Mega</option>
+          <option>Ricam</option><option>Batshop</option><option>JK</option>
+          <option>Villa Lobos</option><option>Paulista</option>
+        </select></div></div>
+        <div><label>Nome do vendedor</label><input type="text" id="inp-vend" placeholder="Seu nome completo"></div>
+        <div><label>Nome do cliente</label><input type="text" id="inp-cli" placeholder="Nome do cliente"></div>
+        <div><label>Telefone do cliente</label><input type="tel" id="inp-tel" placeholder="(11) 99999-9999"></div>
+        <div class="row2">
+          <div><label>Carro</label><input type="text" id="inp-carro" placeholder="Ex: Onix 2022"></div>
+          <div><label>Placa</label><input type="text" id="inp-placa" placeholder="ABC-1234" style="text-transform:uppercase"></div>
+        </div>
+      </div>
+    </div>
+    <div class="br"><button class="btn btn-p" onclick="goS2()">Próximo →</button></div>
+  </div>
+  <div class="screen" id="s2">
+    <div class="card">
+      <div class="ctitle">🔍 Pré-instalação</div>
+      <div class="fg">
+        <div>
+          <label>1. A bateria ainda está instalada no carro?</label>
+          <div class="yn-wrap">
+            <button class="yn-btn sim" id="bat-sim" onclick="setBateria('sim')">✓ Sim</button>
+            <button class="yn-btn nao" id="bat-nao" onclick="setBateria('nao')">✗ Não</button>
+          </div>
+        </div>
+        <div id="bloco-sim" class="hidden">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="ci"><span class="ci-text">Bateria tem trava?</span><div class="ci-yn"><button class="sim" onclick="setCI('trava','sim',this)">Sim</button><button class="nao" onclick="setCI('trava','nao',this)">Não</button></div></div>
+            <div class="ci"><span class="ci-text">Vidros funcionando?</span><div class="ci-yn"><button class="sim" onclick="setCI('vidros','sim',this)">Sim</button><button class="nao" onclick="setCI('vidros','nao',this)">Não</button></div></div>
+            <div class="ci"><span class="ci-text">Teto solar presente?</span><div class="ci-yn"><button class="sim" onclick="setCI('teto_presente','sim',this);toggleTetoFunc('sim')">Sim</button><button class="nao" onclick="setCI('teto_presente','nao',this);toggleTetoFunc('nao')">Não</button></div></div>
+            <div class="ci hidden" id="ci-teto-func"><span class="ci-text">Teto solar funcionando?</span><div class="ci-yn"><button class="sim" onclick="setCI('teto_func','sim',this)">Sim</button><button class="nao" onclick="setCI('teto_func','nao',this)">Não</button></div></div>
+            <div class="ci"><span class="ci-text">Acessórios elétricos funcionando?</span><div class="ci-yn"><button class="sim" onclick="setCI('eletricos','sim',this)">Sim</button><button class="nao" onclick="setCI('eletricos','nao',this)">Não</button></div></div>
+            <div><label style="margin-top:4px">Observações</label><textarea id="inp-obs" placeholder="Anote qualquer observação relevante..."></textarea></div>
+          </div>
+        </div>
+        <div id="bloco-nao" class="hidden">
+          <div class="termo-box">
+            <div class="termo-label">⚠️ Termo de Responsabilidade</div>
+            <p class="termo-txt">"Estou ciente de que a bateria já estava desinstalada, portanto assumo qualquer eventual problema relacionado à instalação."</p>
+            <button class="assinar-btn vermelho" id="btn-termo" onclick="toggleTermo()">Toque para confirmar ciência do cliente</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="br">
+      <button class="btn btn-o" onclick="goS(1)">← Voltar</button>
+      <button class="btn btn-p" onclick="goS3()">Próximo →</button>
+    </div>
+  </div>
+  <div class="screen" id="s3">
+    <div class="prog">
+      <div class="plbl"><span>PÓS-INSTALAÇÃO</span><strong id="pq-txt">0 / 6</strong></div>
+      <div class="ptrk"><div class="pfil" id="pq-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">✅ Pós-instalação</div>
+      <div class="cl">
+        <div class="ci"><span class="ci-text">Bateria trocada corretamente?</span><div class="ci-yn"><button class="sim" onclick="setPos('p1','sim',this)">Sim</button><button class="nao" onclick="setPos('p1','nao',this)">Não</button></div></div>
+        <div class="ci"><span class="ci-text">Terminais apertados?</span><div class="ci-yn"><button class="sim" onclick="setPos('p2','sim',this)">Sim</button><button class="nao" onclick="setPos('p2','nao',this)">Não</button></div></div>
+        <div class="ci"><span class="ci-text">Alternador carregando?</span><div class="ci-yn"><button class="sim" onclick="setPos('p3','sim',this)">Sim</button><button class="nao" onclick="setPos('p3','nao',this)">Não</button></div></div>
+        <div class="ci"><span class="ci-text">Vidros, luzes, multimídia e teto solar funcionando?</span><div class="ci-yn"><button class="sim" onclick="setPos('p4','sim',this)">Sim</button><button class="nao" onclick="setPos('p4','nao',this)">Não</button></div></div>
+        <div class="ci"><span class="ci-text">Base de troca coletada?</span><div class="ci-yn"><button class="sim" onclick="setPos('p5','sim',this)">Sim</button><button class="nao" onclick="setPos('p5','nao',this)">Não</button></div></div>
+        <div class="ci"><span class="ci-text">Certificado de garantia entregue ao cliente?</span><div class="ci-yn"><button class="sim" onclick="setPos('p6','sim',this)">Sim</button><button class="nao" onclick="setPos('p6','nao',this)">Não</button></div></div>
+      </div>
+    </div>
+    <div class="termo-final" style="margin:12px 14px 0;">
+      <div class="termo-label" style="color:var(--grn);margin-bottom:8px">📋 Termo de Ciência e Recebimento</div>
+      <p class="termo-txt">"Declaro que recebi a bateria instalada corretamente e estou ciente das condições de garantia do produto."</p>
+      <button class="assinar-btn verde" id="btn-termo-final" onclick="toggleTermoFinal()" style="margin-top:8px">Toque para confirmar ciência do cliente</button>
+    </div>
+    <div class="sig-wrap">
+      <div class="sig-title">
+        <span>✍️ Assinatura do Cliente</span>
+        <button class="sig-clear" onclick="clearSig()">Limpar</button>
+      </div>
+      <canvas id="sig-canvas"></canvas>
+      <p class="sig-hint">Cliente assina com o dedo neste espaço</p>
+    </div>
+    <div class="br">
+      <button class="btn btn-o" onclick="goS(2)">← Voltar</button>
+      <button class="btn btn-s" id="btn-finalizar" onclick="finalizar()">Finalizar ✓</button>
+    </div>
+  </div>
+  <div class="screen" id="s4">
+    <div class="sw-wrap">
+      <div class="si">✓</div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800">CHECKLIST SALVO!</h2>
+      <p style="color:#888;font-size:14px;line-height:1.5">Registro salvo na nuvem com sucesso.</p>
+      <div class="sbox" id="sumbox"></div>
+      <button class="btn btn-wpp" id="btn-wpp" onclick="enviarWpp()" style="width:100%">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Enviar para WhatsApp do cliente
+      </button>
+      <button class="btn btn-p" style="width:100%" onclick="novo()">+ Novo Checklist</button>
+      <button class="btn btn-o" style="width:100%" onclick="showPage('historico')">Ver histórico</button>
+    </div>
+  </div>
+</div>
+<div id="page-hist">
+  <div class="hist-hdr">
+    <span class="hh-title">HISTÓRICO</span>
+    <span id="hist-count" style="font-size:12px;color:#666"></span>
+  </div>
+  <div class="search-wrap">
+    <input class="search-inp" type="text" id="search-inp" placeholder="🔍  Buscar por nome, placa ou telefone..." oninput="buscar()">
+  </div>
+  <div class="rlist" id="rlist"><div class="loading">Carregando...</div></div>
+</div>
+<div class="ov" id="modal" onclick="closeModal(event)">
+  <div class="mc" onclick="event.stopPropagation()">
+    <div class="mh"><h3 id="modal-title">DETALHE</h3><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mb" id="modal-body"></div>
+  </div>
+</div>
+<script>
+const SUPA_URL='https://jqlzcjwmhehptrljfxzx.supabase.co';
+const SUPA_KEY='sb_publishable_S2nkecCwIxAbwUNH9h-Owg_XS-zGVDn';
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+let ST={bateria_instalada:null,pre:{},termo_resp:false,pos:{},termo_final:false,obs:''};
+let lastRec=null,allRecs=[],canvas,ctx,drawing=false,hasSig=false;
+
+window.onload=()=>{
+  document.getElementById('inp-data').value=new Date().toISOString().split('T')[0];
+  initCanvas();
+};
+
+function initCanvas(){
+  canvas=document.getElementById('sig-canvas');
+  ctx=canvas.getContext('2d');
+  function setSize(){
+    const rect=canvas.getBoundingClientRect();
+    const dpr=window.devicePixelRatio||1;
+    canvas.width=rect.width*dpr;
+    canvas.height=rect.height*dpr;
+    ctx.scale(dpr,dpr);
+    ctx.strokeStyle='#111111';
+    ctx.lineWidth=2.5;
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+  }
+  setSize();
+  function getPos(e){
+    const rect=canvas.getBoundingClientRect();
+    const src=e.touches?e.touches[0]:e;
+    return{x:src.clientX-rect.left, y:src.clientY-rect.top};
+  }
+  canvas.addEventListener('mousedown',e=>{drawing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+  canvas.addEventListener('mousemove',e=>{if(!drawing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasSig=true;});
+  canvas.addEventListener('mouseup',()=>drawing=false);
+  canvas.addEventListener('mouseleave',()=>drawing=false);
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);},{passive:false});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasSig=true;},{passive:false});
+  canvas.addEventListener('touchend',e=>{e.preventDefault();drawing=false;},{passive:false});
+}
+function clearSig(){
+  const rect=canvas.getBoundingClientRect();
+  ctx.clearRect(0,0,rect.width,rect.height);
+  hasSig=false;
+}
+function getSigDataURL(){return hasSig?canvas.toDataURL('image/png'):null;}
+function setBateria(v){
+  ST.bateria_instalada=v;
+  document.getElementById('bat-sim').classList.toggle('active',v==='sim');
+  document.getElementById('bat-nao').classList.toggle('active',v==='nao');
+  document.getElementById('bloco-sim').classList.toggle('hidden',v!=='sim');
+  document.getElementById('bloco-nao').classList.toggle('hidden',v!=='nao');
+}
+function toggleTetoFunc(v){document.getElementById('ci-teto-func').classList.toggle('hidden',v!=='sim');if(v!=='sim')delete ST.pre.teto_func;}
+function setCI(key,val,btn){ST.pre[key]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');btn.closest('.ci').classList.toggle('sim-item',val==='sim');}
+function toggleTermo(){ST.termo_resp=!ST.termo_resp;const btn=document.getElementById('btn-termo');btn.classList.toggle('assinado',ST.termo_resp);btn.textContent=ST.termo_resp?'✓ Cliente ciente e confirmado':'Toque para confirmar ciência do cliente';}
+const POS_KEYS=['p1','p2','p3','p4','p5','p6'];
+function setPos(key,val,btn){
+  ST.pos[key]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  const done=POS_KEYS.filter(k=>ST.pos[k]).length,pct=Math.round(done/POS_KEYS.length*100);
+  document.getElementById('pq-bar').style.width=pct+'%';
+  pct===100?document.getElementById('pq-bar').classList.add('done'):document.getElementById('pq-bar').classList.remove('done');
+  document.getElementById('pq-txt').textContent=done+' / '+POS_KEYS.length;
+}
+function toggleTermoFinal(){ST.termo_final=!ST.termo_final;const btn=document.getElementById('btn-termo-final');btn.classList.toggle('assinado',ST.termo_final);btn.textContent=ST.termo_final?'✓ Assinatura confirmada':'Toque para confirmar ciência do cliente';}
+function showPage(p){
+  document.getElementById('page-novo').style.display=p==='novo'?'block':'none';
+  document.getElementById('page-hist').style.display=p==='historico'?'block':'none';
+  document.getElementById('nav-novo').classList.toggle('active',p==='novo');
+  document.getElementById('nav-hist').classList.toggle('active',p==='historico');
+  if(p==='historico'){document.getElementById('search-inp').value='';loadHist();}
+}
+function goS(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  ['st1','st2','st3'].forEach((id,i)=>{const t=document.getElementById(id);t.classList.remove('active','done');if(i+1<n)t.classList.add('done');if(i+1===n)t.classList.add('active');});
+  window.scrollTo(0,0);
+}
+function goS2(){if(!document.getElementById('sel-loja').value||!document.getElementById('inp-vend').value.trim()||!document.getElementById('inp-cli').value.trim()){alert('Por favor, preencha loja, vendedor e nome do cliente.');return;}goS(2);}
+function goS3(){if(!ST.bateria_instalada){alert('Por favor, responda se a bateria está instalada.');return;}if(ST.bateria_instalada==='nao'&&!ST.termo_resp){alert('O cliente precisa confirmar o termo de responsabilidade.');return;}ST.obs=document.getElementById('inp-obs')?.value||'';goS(3);}
+async function finalizar(){
+  const btn=document.getElementById('btn-finalizar');btn.disabled=true;btn.textContent='Salvando...';
+  const data=document.getElementById('inp-data').value,loja=document.getElementById('sel-loja').value,vendedor=document.getElementById('inp-vend').value.trim(),cliente=document.getElementById('inp-cli').value.trim(),telefone=document.getElementById('inp-tel').value.trim(),carro=document.getElementById('inp-carro').value.trim(),placa=document.getElementById('inp-placa').value.trim().toUpperCase();
+  ST.obs=document.getElementById('inp-obs')?.value||'';
+  const assinatura=getSigDataURL(),posOk=POS_KEYS.filter(k=>ST.pos[k]==='sim').length;
+  const rec={data_atend:data||new Date().toISOString().split('T')[0],loja,vendedor,cliente,telefone,carro,placa,bateria_instalada:ST.bateria_instalada,pre_trava:ST.pre.trava||null,pre_vidros:ST.pre.vidros||null,pre_teto_presente:ST.pre.teto_presente||null,pre_teto_func:ST.pre.teto_func||null,pre_eletricos:ST.pre.eletricos||null,obs:ST.obs||null,termo_resp:ST.termo_resp,pos_p1:ST.pos.p1||null,pos_p2:ST.pos.p2||null,pos_p3:ST.pos.p3||null,pos_p4:ST.pos.p4||null,pos_p5:ST.pos.p5||null,pos_p6:ST.pos.p6||null,termo_final:ST.termo_final,assinatura,pos_ok:posOk,pos_total:POS_KEYS.length};
+  try{const{data:ins,error}=await sb.from('checklists').insert([rec]).select();if(error)throw error;lastRec={...rec,id:ins[0].id};showToast('✓ Salvo na nuvem!');}
+  catch(e){console.error(e);lastRec=rec;showToast('⚠️ Erro ao salvar na nuvem');}
+  const allOk=posOk===POS_KEYS.length&&ST.termo_final;
+  document.getElementById('sumbox').innerHTML=`
+    <div class="sr"><span class="sk">Data</span><span class="sv">${fmtData(data)}</span></div>
+    <div class="sr"><span class="sk">Loja</span><span class="sv">${loja}</span></div>
+    <div class="sr"><span class="sk">Vendedor</span><span class="sv">${vendedor}</span></div>
+    <div class="sr"><span class="sk">Cliente</span><span class="sv">${cliente}</span></div>
+    ${telefone?`<div class="sr"><span class="sk">Telefone</span><span class="sv">${telefone}</span></div>`:''}
+    ${carro?`<div class="sr"><span class="sk">Carro · Placa</span><span class="sv">${carro}${placa?' · '+placa:''}</span></div>`:''}
+    <div class="sr"><span class="sk">Bateria instalada</span><span class="sv" style="color:${ST.bateria_instalada==='sim'?'var(--grn)':'#ff6b6b'}">${ST.bateria_instalada==='sim'?'Sim':'Não'}</span></div>
+    <div class="sr"><span class="sk">Pós-instalação</span><span class="sv" style="color:${posOk===POS_KEYS.length?'var(--grn)':'var(--ylw)'}">${posOk}/${POS_KEYS.length} OK</span></div>
+    <div class="sr"><span class="sk">Assinatura</span><span class="sv" style="color:${hasSig?'var(--grn)':'#666'}">${hasSig?'✓ Coletada':'Não coletada'}</span></div>
+    <div class="sr"><span class="sk">Status</span><span class="sv" style="color:${allOk?'var(--grn)':'var(--ylw)'}">${allOk?'✓ Completo':'⚠ Pendências'}</span></div>`;
+  document.getElementById('btn-wpp').disabled=!telefone;
+  btn.disabled=false;btn.textContent='Finalizar ✓';goS(4);
+}
+function enviarWpp(){
+  if(!lastRec)return;const r=lastRec;
+  const yn=v=>v==='sim'?'✅ Sim':v==='nao'?'❌ Não':'—';
+  const tel=r.telefone.replace(/\D/g,'');
+  let msg=`🔋 *GRUPO BATRIC — Checklist de Instalação*\n━━━━━━━━━━━━━━━━━━━━\n`;
+  msg+=`📅 *Data:* ${fmtData(r.data_atend)}\n🏪 *Loja:* ${r.loja}\n👤 *Vendedor:* ${r.vendedor}\n👤 *Cliente:* ${r.cliente}\n`;
+  if(r.carro)msg+=`🚗 *Veículo:* ${r.carro}${r.placa?' — '+r.placa:''}\n`;
+  msg+=`\n🔍 *PRÉ-INSTALAÇÃO*\nBateria instalada: ${r.bateria_instalada==='sim'?'✅ Sim':'❌ Não'}\n`;
+  if(r.bateria_instalada==='sim'){
+    if(r.pre_trava)msg+=`Bateria com trava: ${yn(r.pre_trava)}\n`;
+    if(r.pre_vidros)msg+=`Vidros funcionando: ${yn(r.pre_vidros)}\n`;
+    if(r.pre_teto_presente)msg+=`Teto solar presente: ${yn(r.pre_teto_presente)}\n`;
+    if(r.pre_teto_func)msg+=`Teto solar funcionando: ${yn(r.pre_teto_func)}\n`;
+    if(r.pre_eletricos)msg+=`Acessórios elétricos: ${yn(r.pre_eletricos)}\n`;
+    if(r.obs)msg+=`📝 Obs: ${r.obs}\n`;
+  }else{msg+=`Termo de responsabilidade: ${r.termo_resp?'✅ Confirmado':'❌ Pendente'}\n`;}
+  msg+=`\n✅ *PÓS-INSTALAÇÃO*\nBateria trocada: ${yn(r.pos_p1)}\nTerminais apertados: ${yn(r.pos_p2)}\nAlternador carregando: ${yn(r.pos_p3)}\nVidros/luzes/multimídia: ${yn(r.pos_p4)}\nBase de troca coletada: ${yn(r.pos_p5)}\nCertificado entregue: ${yn(r.pos_p6)}\nTermo de ciência: ${r.termo_final?'✅ Assinado':'❌ Pendente'}\nAssinatura digital: ${hasSig?'✅ Coletada':'—'}\n`;
+  msg+=`━━━━━━━━━━━━━━━━━━━━\n${r.pos_ok===r.pos_total&&r.termo_final?'✅ *Serviço concluído com sucesso!*':'⚠️ *Serviço com pendências*'}\n\n_Grupo Batric Baterias_`;
+  window.open(`https://wa.me/55${tel}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+async function loadHist(){
+  document.getElementById('rlist').innerHTML='<div class="loading">Carregando...</div>';
+  try{const{data,error}=await sb.from('checklists').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;allRecs=data||[];renderHist(allRecs);}
+  catch(e){document.getElementById('rlist').innerHTML='<div class="es"><div style="font-size:48px;margin-bottom:12px">⚠️</div><p style="font-size:14px">Erro ao carregar.</p></div>';}
+}
+function buscar(){const q=document.getElementById('search-inp').value.toLowerCase().trim();if(!q){renderHist(allRecs);return;}renderHist(allRecs.filter(r=>(r.cliente&&r.cliente.toLowerCase().includes(q))||(r.placa&&r.placa.toLowerCase().includes(q))||(r.telefone&&r.telefone.includes(q))||(r.carro&&r.carro.toLowerCase().includes(q))||(r.vendedor&&r.vendedor.toLowerCase().includes(q))));}
+function renderHist(recs){
+  const c=document.getElementById('rlist');
+  document.getElementById('hist-count').textContent=recs.length+' registro'+(recs.length!==1?'s':'');
+  if(!recs.length){c.innerHTML='<div class="es"><div style="font-size:48px;margin-bottom:12px">📂</div><p style="font-size:14px">Nenhum resultado.</p></div>';return;}
+  c.innerHTML=recs.map(r=>{const ok=r.pos_ok===r.pos_total&&r.termo_final;return`<div class="rc" onclick="openDet(${r.id})"><div class="rh"><div class="rl">${r.loja}</div><div class="rd">${r.data_atend?fmtData(r.data_atend):fmtTS(r.created_at)}</div></div><div class="rv">${r.vendedor} · ${r.cliente}${r.carro?' · '+r.carro:''}${r.placa?' ('+r.placa+')':''}</div><div class="rb"><span class="bdg bpr">Bat: ${r.bateria_instalada==='sim'?'Instalada':'Removida'}</span><span class="bdg bps">Pós ${r.pos_ok}/${r.pos_total}</span><span class="bdg ${ok?'bok':'bwn'}">${ok?'✓ OK':'⚠ Pend.'}</span>${r.assinatura?'<span class="bdg bok">✍️ Assinado</span>':''}</div></div>`;}).join('');
+}
+function openDet(id){
+  const r=allRecs.find(x=>x.id===id);if(!r)return;
+  document.getElementById('modal-title').textContent=r.loja.toUpperCase();
+  const yn=v=>`<span class="miv ${v||'na'}">${v==='sim'?'✓ Sim':v==='nao'?'✗ Não':'—'}</span>`;
+  let preHTML=r.bateria_instalada==='sim'?[['Bateria tem trava',r.pre_trava],['Vidros funcionando',r.pre_vidros],['Teto solar presente',r.pre_teto_presente],['Teto solar funcionando',r.pre_teto_func],['Acessórios elétricos',r.pre_eletricos]].filter(([,v])=>v).map(([l,v])=>`<div class="mi"><span class="mit">${l}</span>${yn(v)}</div>`).join('')+(r.obs?`<div class="mi"><span class="mit">Obs</span><span class="miv" style="color:#aaa;font-weight:400;font-size:12px">${r.obs}</span></div>`:''):`<div class="mi"><span class="mit">Termo responsabilidade</span>${yn(r.termo_resp?'sim':'nao')}</div>`;
+  document.getElementById('modal-body').innerHTML=`
+    <div class="sr"><span class="sk">Data</span><span class="sv">${r.data_atend?fmtData(r.data_atend):fmtTS(r.created_at)}</span></div>
+    <div class="sr"><span class="sk">Vendedor</span><span class="sv">${r.vendedor}</span></div>
+    <div class="sr"><span class="sk">Cliente</span><span class="sv">${r.cliente}</span></div>
+    ${r.telefone?`<div class="sr"><span class="sk">Telefone</span><span class="sv">${r.telefone}</span></div>`:''}
+    ${r.carro?`<div class="sr"><span class="sk">Carro · Placa</span><span class="sv">${r.carro}${r.placa?' · '+r.placa:''}</span></div>`:''}
+    <div class="sr" style="border:none"><span class="sk">Bateria instalada</span><span class="sv" style="color:${r.bateria_instalada==='sim'?'var(--grn)':'#ff6b6b'}">${r.bateria_instalada==='sim'?'Sim':'Não'}</span></div>
+    <div class="mst">PRÉ-INSTALAÇÃO</div>${preHTML}
+    <div class="mst">PÓS-INSTALAÇÃO</div>
+    ${[['Bateria trocada',r.pos_p1],['Terminais apertados',r.pos_p2],['Alternador carregando',r.pos_p3],['Vidros/luzes/multimídia',r.pos_p4],['Base de troca coletada',r.pos_p5],['Certificado entregue',r.pos_p6]].map(([l,v])=>`<div class="mi"><span class="mit">${l}</span>${yn(v)}</div>`).join('')}
+    <div class="mi"><span class="mit">Termo de ciência</span>${yn(r.termo_final?'sim':'nao')}</div>
+    ${r.assinatura?`<div class="mst">ASSINATURA DO CLIENTE</div><img src="${r.assinatura}" class="sig-img" alt="Assinatura">`:''}
+    ${r.telefone?`<div style="margin-top:14px"><button onclick="reenviarWpp(${r.id})" class="btn btn-wpp" style="width:100%;padding:12px;font-size:14px;border-radius:12px;border:none;cursor:pointer">📲 Reenviar WhatsApp</button></div>`:''}`;
+  document.getElementById('modal').classList.add('open');
+}
+function reenviarWpp(id){lastRec=allRecs.find(x=>x.id===id);closeModal();setTimeout(()=>enviarWpp(),100);}
+function closeModal(e){if(!e||e.target===document.getElementById('modal'))document.getElementById('modal').classList.remove('open');}
+function novo(){
+  ST={bateria_instalada:null,pre:{},termo_resp:false,pos:{},termo_final:false,obs:''};
+  ['inp-vend','inp-cli','inp-tel','inp-carro','inp-placa','inp-obs'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('sel-loja').value='';
+  document.getElementById('inp-data').value=new Date().toISOString().split('T')[0];
+  ['bat-sim','bat-nao'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  ['bloco-sim','bloco-nao'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('btn-termo').classList.remove('assinado');
+  document.getElementById('btn-termo').textContent='Toque para confirmar ciência do cliente';
+  document.getElementById('btn-termo-final').classList.remove('assinado');
+  document.getElementById('btn-termo-final').textContent='Toque para confirmar ciência do cliente';
+  document.querySelectorAll('.ci-yn button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.ci').forEach(c=>c.classList.remove('sim-item'));
+  document.getElementById('ci-teto-func').classList.add('hidden');
+  document.getElementById('pq-bar').style.width='0%';
+  document.getElementById('pq-txt').textContent='0 / 6';
+  clearSig();lastRec=null;goS(1);
+}
+function fmtData(d){if(!d)return'';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`;}
+function fmtTS(iso){return new Date(iso).toLocaleDateString('pt-BR');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+</script>
+</body>
+</html>
