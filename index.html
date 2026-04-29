@@ -268,30 +268,40 @@ const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
 let ST={bateria_instalada:null,pre:{},termo_resp:false,pos:{},termo_final:false,obs:''};
 let lastRec=null,allRecs=[],canvas,ctx,drawing=false,hasSig=false;
 
-window.onload=()=>{
-  document.getElementById('inp-data').value=new Date().toISOString().split('T')[0];
-  setTimeout(initCanvas, 300);
-};
+// Data de hoje no formato correto
+function today(){
+  const d=new Date();
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
 
-function setSize(){
-  const rect=canvas.getBoundingClientRect();
-  const dpr=window.devicePixelRatio||1;
-  const w=rect.width||window.innerWidth-28;
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('inp-data').value=today();
+  // Canvas iniciado ao entrar na tela 3
+});
+
+function initCanvas(){
+  canvas=document.getElementById('sig-canvas');
+  if(!canvas)return;
+  ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth||300;
   const h=180;
+  const dpr=window.devicePixelRatio||1;
   canvas.width=w*dpr;
   canvas.height=h*dpr;
   canvas.style.height=h+'px';
   ctx.scale(dpr,dpr);
-  ctx.strokeStyle='#111111';
+  ctx.strokeStyle='#111';
   ctx.lineWidth=3;
   ctx.lineCap='round';
   ctx.lineJoin='round';
-}
-  setSize();
+
   function getPos(e){
     const rect=canvas.getBoundingClientRect();
     const src=e.touches?e.touches[0]:e;
-    return{x:src.clientX-rect.left, y:src.clientY-rect.top};
+    return{x:src.clientX-rect.left,y:src.clientY-rect.top};
   }
   canvas.addEventListener('mousedown',e=>{drawing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
   canvas.addEventListener('mousemove',e=>{if(!drawing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasSig=true;});
@@ -301,12 +311,16 @@ function setSize(){
   canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasSig=true;},{passive:false});
   canvas.addEventListener('touchend',e=>{e.preventDefault();drawing=false;},{passive:false});
 }
+
 function clearSig(){
-  const rect=canvas.getBoundingClientRect();
-  ctx.clearRect(0,0,rect.width,rect.height);
+  if(!ctx)return;
+  const w=canvas.offsetWidth||300;
+  const h=180;
+  ctx.clearRect(0,0,w,h);
   hasSig=false;
 }
 function getSigDataURL(){return hasSig?canvas.toDataURL('image/png'):null;}
+
 function setBateria(v){
   ST.bateria_instalada=v;
   document.getElementById('bat-sim').classList.toggle('active',v==='sim');
@@ -326,6 +340,7 @@ function setPos(key,val,btn){
   document.getElementById('pq-txt').textContent=done+' / '+POS_KEYS.length;
 }
 function toggleTermoFinal(){ST.termo_final=!ST.termo_final;const btn=document.getElementById('btn-termo-final');btn.classList.toggle('assinado',ST.termo_final);btn.textContent=ST.termo_final?'✓ Assinatura confirmada':'Toque para confirmar ciência do cliente';}
+
 function showPage(p){
   document.getElementById('page-novo').style.display=p==='novo'?'block':'none';
   document.getElementById('page-hist').style.display=p==='historico'?'block':'none';
@@ -333,20 +348,42 @@ function showPage(p){
   document.getElementById('nav-hist').classList.toggle('active',p==='historico');
   if(p==='historico'){document.getElementById('search-inp').value='';loadHist();}
 }
+
 function goS(n){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('s'+n).classList.add('active');
   ['st1','st2','st3'].forEach((id,i)=>{const t=document.getElementById(id);t.classList.remove('active','done');if(i+1<n)t.classList.add('done');if(i+1===n)t.classList.add('active');});
   window.scrollTo(0,0);
+  if(n===3)setTimeout(initCanvas,200);
 }
-function goS2(){if(!document.getElementById('sel-loja').value||!document.getElementById('inp-vend').value.trim()||!document.getElementById('inp-cli').value.trim()){alert('Por favor, preencha loja, vendedor e nome do cliente.');return;}goS(2);}
-function goS3(){if(!ST.bateria_instalada){alert('Por favor, responda se a bateria está instalada.');return;}if(ST.bateria_instalada==='nao'&&!ST.termo_resp){alert('O cliente precisa confirmar o termo de responsabilidade.');return;}ST.obs=document.getElementById('inp-obs')?.value||'';goS(3);}
+
+function goS2(){
+  const loja=document.getElementById('sel-loja').value;
+  const vend=document.getElementById('inp-vend').value.trim();
+  const cli=document.getElementById('inp-cli').value.trim();
+  if(!loja||!vend||!cli){alert('Por favor, preencha loja, vendedor e nome do cliente.');return;}
+  goS(2);
+}
+function goS3(){
+  if(!ST.bateria_instalada){alert('Por favor, responda se a bateria está instalada.');return;}
+  if(ST.bateria_instalada==='nao'&&!ST.termo_resp){alert('O cliente precisa confirmar o termo de responsabilidade.');return;}
+  ST.obs=document.getElementById('inp-obs')?.value||'';
+  goS(3);
+}
+
 async function finalizar(){
   const btn=document.getElementById('btn-finalizar');btn.disabled=true;btn.textContent='Salvando...';
-  const data=document.getElementById('inp-data').value,loja=document.getElementById('sel-loja').value,vendedor=document.getElementById('inp-vend').value.trim(),cliente=document.getElementById('inp-cli').value.trim(),telefone=document.getElementById('inp-tel').value.trim(),carro=document.getElementById('inp-carro').value.trim(),placa=document.getElementById('inp-placa').value.trim().toUpperCase();
+  const data=document.getElementById('inp-data').value||today();
+  const loja=document.getElementById('sel-loja').value;
+  const vendedor=document.getElementById('inp-vend').value.trim();
+  const cliente=document.getElementById('inp-cli').value.trim();
+  const telefone=document.getElementById('inp-tel').value.trim();
+  const carro=document.getElementById('inp-carro').value.trim();
+  const placa=document.getElementById('inp-placa').value.trim().toUpperCase();
   ST.obs=document.getElementById('inp-obs')?.value||'';
-  const assinatura=getSigDataURL(),posOk=POS_KEYS.filter(k=>ST.pos[k]==='sim').length;
-  const rec={data_atend:data||new Date().toISOString().split('T')[0],loja,vendedor,cliente,telefone,carro,placa,bateria_instalada:ST.bateria_instalada,pre_trava:ST.pre.trava||null,pre_vidros:ST.pre.vidros||null,pre_teto_presente:ST.pre.teto_presente||null,pre_teto_func:ST.pre.teto_func||null,pre_eletricos:ST.pre.eletricos||null,obs:ST.obs||null,termo_resp:ST.termo_resp,pos_p1:ST.pos.p1||null,pos_p2:ST.pos.p2||null,pos_p3:ST.pos.p3||null,pos_p4:ST.pos.p4||null,pos_p5:ST.pos.p5||null,pos_p6:ST.pos.p6||null,termo_final:ST.termo_final,assinatura,pos_ok:posOk,pos_total:POS_KEYS.length};
+  const assinatura=getSigDataURL();
+  const posOk=POS_KEYS.filter(k=>ST.pos[k]==='sim').length;
+  const rec={data_atend:data,loja,vendedor,cliente,telefone,carro,placa,bateria_instalada:ST.bateria_instalada,pre_trava:ST.pre.trava||null,pre_vidros:ST.pre.vidros||null,pre_teto_presente:ST.pre.teto_presente||null,pre_teto_func:ST.pre.teto_func||null,pre_eletricos:ST.pre.eletricos||null,obs:ST.obs||null,termo_resp:ST.termo_resp,pos_p1:ST.pos.p1||null,pos_p2:ST.pos.p2||null,pos_p3:ST.pos.p3||null,pos_p4:ST.pos.p4||null,pos_p5:ST.pos.p5||null,pos_p6:ST.pos.p6||null,termo_final:ST.termo_final,assinatura,pos_ok:posOk,pos_total:POS_KEYS.length};
   try{const{data:ins,error}=await sb.from('checklists').insert([rec]).select();if(error)throw error;lastRec={...rec,id:ins[0].id};showToast('✓ Salvo na nuvem!');}
   catch(e){console.error(e);lastRec=rec;showToast('⚠️ Erro ao salvar na nuvem');}
   const allOk=posOk===POS_KEYS.length&&ST.termo_final;
@@ -364,6 +401,7 @@ async function finalizar(){
   document.getElementById('btn-wpp').disabled=!telefone;
   btn.disabled=false;btn.textContent='Finalizar ✓';goS(4);
 }
+
 function enviarWpp(){
   if(!lastRec)return;const r=lastRec;
   const yn=v=>v==='sim'?'✅ Sim':v==='nao'?'❌ Não':'—';
@@ -384,6 +422,7 @@ function enviarWpp(){
   msg+=`━━━━━━━━━━━━━━━━━━━━\n${r.pos_ok===r.pos_total&&r.termo_final?'✅ *Serviço concluído com sucesso!*':'⚠️ *Serviço com pendências*'}\n\n_Grupo Batric Baterias_`;
   window.open(`https://wa.me/55${tel}?text=${encodeURIComponent(msg)}`,'_blank');
 }
+
 async function loadHist(){
   document.getElementById('rlist').innerHTML='<div class="loading">Carregando...</div>';
   try{const{data,error}=await sb.from('checklists').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;allRecs=data||[];renderHist(allRecs);}
@@ -422,7 +461,7 @@ function novo(){
   ST={bateria_instalada:null,pre:{},termo_resp:false,pos:{},termo_final:false,obs:''};
   ['inp-vend','inp-cli','inp-tel','inp-carro','inp-placa','inp-obs'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   document.getElementById('sel-loja').value='';
-  document.getElementById('inp-data').value=new Date().toISOString().split('T')[0];
+  document.getElementById('inp-data').value=today();
   ['bat-sim','bat-nao'].forEach(id=>document.getElementById(id).classList.remove('active'));
   ['bloco-sim','bloco-nao'].forEach(id=>document.getElementById(id).classList.add('hidden'));
   document.getElementById('btn-termo').classList.remove('assinado');
@@ -434,7 +473,7 @@ function novo(){
   document.getElementById('ci-teto-func').classList.add('hidden');
   document.getElementById('pq-bar').style.width='0%';
   document.getElementById('pq-txt').textContent='0 / 6';
-  clearSig();lastRec=null;goS(1);
+  hasSig=false;lastRec=null;goS(1);
 }
 function fmtData(d){if(!d)return'';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`;}
 function fmtTS(iso){return new Date(iso).toLocaleDateString('pt-BR');}
